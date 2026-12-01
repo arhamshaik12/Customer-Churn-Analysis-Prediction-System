@@ -444,7 +444,7 @@ function ModelCard({
 }
 
 export function PredictionScreen() {
-  const { rows, evaluation, trainingStage, trainModels } = useChurnData();
+  const { rows, evaluation, trainingStage, trainingProgress, trainModels } = useChurnData();
   const [message, setMessage] = useState("");
   const [hasError, setHasError] = useState(false);
 
@@ -470,8 +470,9 @@ export function PredictionScreen() {
       <div className="content-pad">
         {trainingStage && (
           <section className="surface-card training-panel" aria-live="polite">
-            <div><strong>{trainingStage}</strong><span>Evaluating the active customer file</span></div>
-            <span className="training-spinner" />
+            <div className="training-copy"><strong>{trainingStage}</strong><span>Evaluating the active customer file</span></div>
+            <strong className="training-progress-value">{trainingProgress}%</strong>
+            <div className="training-progress-track"><i style={{ width: `${trainingProgress}%` }} /></div>
           </section>
         )}
         {message && <div className={`status-banner ${hasError ? "is-error" : "is-success"}`} role={hasError ? "alert" : "status"}>{hasError ? <AlertTriangle size={16} /> : <Check size={16} />}{message}</div>}

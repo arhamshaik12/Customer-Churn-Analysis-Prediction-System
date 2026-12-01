@@ -6,7 +6,7 @@ interface TrainingRequest {
 }
 
 type TrainingResponse =
-  | { type: "stage"; stage: string }
+  | { type: "stage"; stage: string; progress: number }
   | { type: "complete"; result: TrainingResult }
   | { type: "error"; message: string };
 
@@ -19,7 +19,12 @@ const workerScope = self as unknown as WorkerScope;
 
 workerScope.addEventListener("message", (event) => {
   void trainModelSet(event.data.rows, (stage) => {
-    workerScope.postMessage({ type: "stage", stage });
+    const progress =
+      stage === "Training Logistic Regression" ? 20
+        : stage === "Training Decision Tree" ? 45
+          : stage === "Training Random Forest" ? 70
+            : 90;
+    workerScope.postMessage({ type: "stage", stage, progress });
   })
     .then((result) => workerScope.postMessage({ type: "complete", result }))
     .catch((error: unknown) => {

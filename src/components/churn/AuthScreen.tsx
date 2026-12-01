@@ -149,8 +149,8 @@ export function AuthScreen({ destination }: AuthScreenProps) {
 
           <div className="auth-divider"><span>OR CONTINUE WITH</span></div>
           <div className="auth-providers">
-            <Button className="provider-button google-button" disabled={busy} onClick={() => void signInWithProvider("google")} variant="outline"><GoogleMark /> Continue with Google</Button>
-            <Button className="provider-button lovable-button" disabled={busy} onClick={() => void signInWithProvider("lovable")} variant="outline"><LovableMark className="lovable-mark" /> Continue with Lovable</Button>
+            <Button className="provider-button google-button" disabled={busy || authLoading} onClick={() => void signInWithProvider("google")} variant="outline"><GoogleMark /> Continue with Google</Button>
+            <Button className="provider-button lovable-button" disabled={busy || authLoading} onClick={() => void signInWithProvider("lovable")} variant="outline"><LovableMark className="lovable-mark" /> Continue with Lovable</Button>
           </div>
           <p className="auth-footer-note">No profile details are collected beyond your sign-in account.</p>
         </section>

@@ -8,6 +8,7 @@ import {
   type CustomerRecord,
 } from "@/lib/churn";
 import { trainModelSet } from "@/lib/churn-model";
+import { safeAppDestination } from "@/components/churn/app-paths";
 
 const headers = ["customerID", "Contract", "tenure", "MonthlyCharges", "Churn"];
 
@@ -22,6 +23,11 @@ function validRows(count: number): Record<string, string>[] {
 }
 
 describe("customer dataset rules", () => {
+  it("limits sign-in return targets to app destinations", () => {
+    expect(safeAppDestination("/analyst")).toBe("/analyst");
+    expect(safeAppDestination("https://example.com")).toBe("/");
+  });
+
   it("normalizes telecom aliases and numeric charges", () => {
     const result = normalizeDataset(headers, validRows(10));
     const first = result.rows.at(0);
@@ -64,12 +70,13 @@ describe("customer dataset rules", () => {
     expect(result.selectedModel).toBe("Random Forest");
     expect(Object.keys(result.customerScores)).toHaveLength(72);
     expect(result.testingRows).toBeGreaterThan(0);
+    expect(result.models.find((model) => model.name === "Random Forest")?.recall).toBeGreaterThan(0);
   });
 
-  it("caps browser training at 1,500 rows while scoring the full active file", async () => {
-    const result = await trainModelSet(createDemoDataset(1601));
+  it("caps browser training at 1,000 rows while scoring the full active file", async () => {
+    const result = await trainModelSet(createDemoDataset(1001));
 
-    expect(result.sampledRows).toBe(1500);
-    expect(Object.keys(result.customerScores)).toHaveLength(1601);
-  }, 15_000);
+    expect(result.sampledRows).toBe(1000);
+    expect(Object.keys(result.customerScores)).toHaveLength(1001);
+  }, 12_000);
 });

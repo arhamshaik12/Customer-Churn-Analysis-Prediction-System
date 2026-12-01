@@ -1279,7 +1279,11 @@
 }
 
 .training-panel {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 11px;
 }
 
 .training-panel strong,
@@ -1301,17 +1305,31 @@
   font-size: 10px;
 }
 
-.training-spinner {
-  width: 19px;
-  height: 19px;
-  border: 2px solid var(--border);
-  border-top-color: var(--signal-blue);
-  border-radius: 50%;
-  animation: churn-spin 800ms linear infinite;
+.training-copy {
+  min-width: 0;
 }
 
-@keyframes churn-spin {
-  to { transform: rotate(360deg); }
+.training-progress-value {
+  color: var(--signal-blue);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.training-progress-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--muted);
+}
+
+.training-progress-track i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--signal-blue);
+  transition: width 180ms ease;
 }
 
 .status-banner {

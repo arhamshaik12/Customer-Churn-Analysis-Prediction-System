@@ -2,19 +2,103 @@
   "source": "code archive",
   "artifact": "Churn_Project.zip",
   "capabilities": [
-    {"capability":"application code","source":"React 19 dashboard and FastAPI service","outcome":"Recreate the five active screens and their analysis workflows in Lovable","status":"in_progress","next_action":"Implement the screens and their server-side operations."},
-    {"capability":"schema","source":"MongoDB client configured; no database queries or schema found; active data persisted as a CSV file","outcome":"Use Lovable Cloud for durable, access-controlled dataset storage","status":"pending","next_action":"Apply the target schema after the user confirms file sharing."},
-    {"capability":"records","source":"No database export attached; bundled active_dataset.csv is a 10-row test upload fixture","outcome":"Do not import the test fixture as production records; existing MongoDB records remain unverified","status":"pending","next_action":"After preview, ask for sanitized CSV/JSON exports if MongoDB contains production data."},
-    {"capability":"authentication identities","source":"No sign-in implementation or user export found","outcome":"No source identities are available to migrate","status":"not_applicable","next_action":"None for legacy identity import."},
-    {"capability":"authorization","source":"No sign-in or data-access boundaries in the source","outcome":"Target upload visibility is awaiting the user's choice","status":"pending","next_action":"Implement private or shared access based on the answer."},
-    {"capability":"uploaded file bytes","source":"Only the 10-row test upload fixture is bundled; no user-upload archive attached","outcome":"Fixture excluded; no production upload bytes available","status":"pending","next_action":"Request original customer dataset files after the preview if they should be carried over."},
-    {"capability":"external providers","source":"MongoDB URL and database name are configured, but no MongoDB operations are used","outcome":"Replace the unused MongoDB connection with Lovable Cloud persistence","status":"in_progress","next_action":"Remove the old database dependency from migrated app code."},
-    {"capability":"public endpoints","source":"FastAPI dashboard, dataset, customer, query, upload, training, and health endpoints serve the app UI","outcome":"Recreate first-party calls as TanStack server functions; no independent external caller contract found","status":"in_progress","next_action":"Implement and verify the internal operations."},
-    {"capability":"callbacks and webhooks","source":"No OAuth callbacks, webhooks, or third-party callbacks found","outcome":"None to migrate","status":"not_applicable","next_action":"None."},
-    {"capability":"schedules","source":"No scheduled jobs found","outcome":"None to migrate","status":"not_applicable","next_action":"None."},
-    {"capability":"secrets","source":"Only environment-variable names were present; MongoDB configuration is unused","outcome":"No retained third-party credentials required for the Cloud replacement","status":"complete","next_action":"Do not carry MongoDB credentials into the migrated app."},
-    {"capability":"AI, payments, email, analytics","source":"No active provider calls found","outcome":"No external provider capabilities to preserve","status":"not_applicable","next_action":"None."},
-    {"capability":"cutover","source":"Code archive only; no source URL, domain, or deployment target provided","outcome":"No traffic or domain cutover can be performed from the archive","status":"not_applicable","next_action":"None unless a live source URL is later supplied."},
-    {"capability":"verification","source":"Preview not yet rebuilt or exercised","outcome":"Not verified yet","status":"pending","next_action":"Verify key screens, upload validation, analysis, and model workflow after implementation."}
+    {
+      "capability": "application code",
+      "source": "React 19 dashboard and FastAPI service",
+      "outcome": "Five responsive screens, CSV validation, calculated analysis, three-model evaluation, customer profiles, report and snapshot exports are implemented.",
+      "status": "complete",
+      "next_action": "None for the reconstructed screens and client workflows."
+    },
+    {
+      "capability": "schema",
+      "source": "MongoDB client configured; no database operations or schema found; active data was persisted as a CSV file.",
+      "outcome": "Lovable Cloud now has owner-scoped dataset and customer-record tables with RLS and required grants.",
+      "status": "complete",
+      "next_action": "None for schema creation."
+    },
+    {
+      "capability": "records",
+      "source": "No database export attached; bundled active_dataset.csv is a 10-row test upload fixture.",
+      "outcome": "The test fixture was excluded; existing MongoDB production records are unverified and not in the preview.",
+      "status": "pending",
+      "next_action": "After preview, request CSV/JSON collection exports from MongoDB if it contains production records."
+    },
+    {
+      "capability": "authentication identities",
+      "source": "No source sign-in implementation or user export found.",
+      "outcome": "No legacy identities are available to migrate; new Cloud sign-in is implemented.",
+      "status": "not_applicable",
+      "next_action": "No legacy identity import is available."
+    },
+    {
+      "capability": "authorization",
+      "source": "The source had no sign-in or data-access boundaries.",
+      "outcome": "New uploads are saved per signed-in owner; RLS linter reports no issues. Private uploads and sign-in-only accounts are the current defaults.",
+      "status": "pending",
+      "next_action": "The user's sharing/profile choices are unanswered; signed-in CRUD and cross-account isolation still need an authorized test session."
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Only the 10-row test fixture was bundled; no production upload archive was attached.",
+      "outcome": "The fixture was excluded; normalized CSV records are stored privately after a signed-in upload.",
+      "status": "pending",
+      "next_action": "Request the original production customer file after preview if it should be carried over."
+    },
+    {
+      "capability": "external providers",
+      "source": "MongoDB connection variables were configured, but no MongoDB operations were found.",
+      "outcome": "The unused MongoDB connection was replaced by Lovable Cloud dataset persistence.",
+      "status": "complete",
+      "next_action": "No MongoDB credential is needed in the migrated app."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "FastAPI dashboard, dataset, customer, query, upload, and training endpoints served the app UI; health routes were installed only on the CRA development server.",
+      "outcome": "First-party analysis runs in the app; customer writes and reads use owner-scoped Cloud access. No external API caller contract was found.",
+      "status": "complete",
+      "next_action": "No independent public API contract was found to preserve."
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "No OAuth callbacks, webhooks, or third-party callbacks found.",
+      "outcome": "None to migrate.",
+      "status": "not_applicable",
+      "next_action": "None."
+    },
+    {
+      "capability": "schedules",
+      "source": "No scheduled jobs found.",
+      "outcome": "None to migrate.",
+      "status": "not_applicable",
+      "next_action": "None."
+    },
+    {
+      "capability": "secrets",
+      "source": "Only environment-variable names were present; MongoDB configuration is unused.",
+      "outcome": "No retained third-party credentials are required for the Cloud replacement.",
+      "status": "complete",
+      "next_action": "Do not carry MongoDB credentials into the migrated app."
+    },
+    {
+      "capability": "AI, payments, email, analytics",
+      "source": "No active provider calls found.",
+      "outcome": "No external provider capabilities to preserve.",
+      "status": "not_applicable",
+      "next_action": "None."
+    },
+    {
+      "capability": "cutover",
+      "source": "Code archive only; no source URL, domain, or deployment target provided.",
+      "outcome": "No traffic or domain cutover can be performed from the archive.",
+      "status": "not_applicable",
+      "next_action": "None unless a live source URL is later supplied."
+    },
+    {
+      "capability": "verification",
+      "source": "Preview routes, exports, CSV validation, dashboard calculations, model training, and mobile layout were exercised; build and tests pass.",
+      "outcome": "Signed-out functionality is verified; signed-in save/read and cross-account isolation remain unverified because no test account was authorized.",
+      "status": "pending",
+      "next_action": "Verify a signed-in dataset create/read/replace flow and another user's isolation when an authorized test session is available."
+    }
   ]
 }

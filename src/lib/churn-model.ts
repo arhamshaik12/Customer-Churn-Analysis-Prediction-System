@@ -118,6 +118,17 @@ function splitRows(rows: VectorRow[]): { training: VectorRow[]; testing: VectorR
   return { training, testing };
 }
 
+function balanceTrainingRows(rows: VectorRow[]): VectorRow[] {
+  const positives = rows.filter((row) => row.label === 1);
+  const negatives = rows.filter((row) => row.label === 0);
+  if (positives.length === 0 || negatives.length === 0) return rows;
+  const target = Math.max(positives.length, negatives.length);
+  const expand = (group: VectorRow[]) =>
+    Array.from({ length: target }, (_, index) => group[index % group.length])
+      .filter((row): row is VectorRow => row !== undefined);
+  return [...expand(positives), ...expand(negatives)];
+}
+
 function rocAuc(labels: number[], scores: number[]): number | null {
   const positives = labels.filter((label) => label === 1).length;
   const negatives = labels.length - positives;
@@ -181,11 +192,12 @@ export async function trainModelSet(
     throw new Error("The active dataset needs both churn outcomes to train models.");
   }
 
-  const sampled = selectRows(rows, 1500);
+  const sampled = selectRows(rows, 1000);
   const vectors = makeVectors(sampled);
   const { training, testing } = splitRows(vectors);
-  const trainingFeatures = training.map((row) => row.vector);
-  const trainingLabels = training.map((row) => row.label);
+  const balancedTraining = balanceTrainingRows(training);
+  const trainingFeatures = balancedTraining.map((row) => row.vector);
+  const trainingLabels = balancedTraining.map((row) => row.label);
   const testingFeatures = testing.map((row) => row.vector);
   const testingLabels = testing.map((row) => row.label);
   const evaluations: ModelEvaluation[] = [];

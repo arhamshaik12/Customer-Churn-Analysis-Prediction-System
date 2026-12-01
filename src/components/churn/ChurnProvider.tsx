@@ -11,7 +11,7 @@ import type { TrainingResult } from "@/lib/churn-model";
 
 type SavedDataset = Tables<"churn_datasets">;
 type TrainingWorkerResponse =
-  | { type: "stage"; stage: string }
+  | { type: "stage"; stage: string; progress: number }
   | { type: "complete"; result: TrainingResult }
   | { type: "error"; message: string };
 
@@ -26,6 +26,7 @@ interface ChurnContextValue {
   cloudLoading: boolean;
   cloudError: string | null;
   trainingStage: string | null;
+  trainingProgress: number;
   evaluation: TrainingResult | null;
   replaceDataset: (file: File) => Promise<{ rowCount: number; droppedRows: number }>;
   trainModels: () => Promise<void>;
@@ -116,7 +117,18 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [trainingStage, setTrainingStage] = useState<string | null>(null);
+  const [trainingProgress, setTrainingProgress] = useState(0);
   const [evaluation, setEvaluation] = useState<TrainingResult | null>(null);
+
+  const resetToDemo = useCallback(() => {
+    setRows(createDemoDataset());
+    setColumns(DEFAULT_COLUMNS);
+    setDatasetName("Synthetic telecom portfolio");
+    setQualityScore(100);
+    setIsDemo(true);
+    setEvaluation(null);
+    setCloudError(null);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +147,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") resetToDemo();
       setUser(session?.user ?? null);
       setAuthLoading(false);
       void router.invalidate();
@@ -145,18 +158,12 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
       active = false;
       authData.subscription.unsubscribe();
     };
-  }, [queryClient, router]);
+  }, [queryClient, resetToDemo, router]);
 
   useEffect(() => {
     let cancelled = false;
     if (!user) {
-      setRows(createDemoDataset());
-      setColumns(DEFAULT_COLUMNS);
-      setDatasetName("Synthetic telecom portfolio");
-      setQualityScore(100);
-      setIsDemo(true);
-      setEvaluation(null);
-      setCloudError(null);
+      resetToDemo();
       setCloudLoading(false);
       return () => { cancelled = true; };
     }
@@ -166,12 +173,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
     void loadActiveDataset().then((saved) => {
       if (cancelled) return;
       if (!saved) {
-        setRows(createDemoDataset());
-        setColumns(DEFAULT_COLUMNS);
-        setDatasetName("Synthetic telecom portfolio");
-        setQualityScore(100);
-        setIsDemo(true);
-        setEvaluation(null);
+        resetToDemo();
         return;
       }
       setRows(saved.rows);
@@ -189,7 +191,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
     });
 
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [resetToDemo, user?.id]);
 
   const replaceDataset = useCallback(async (file: File) => {
     const owner = user;
@@ -287,6 +289,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
   const trainModels = useCallback(async () => {
     if (trainingStage !== null) return;
     setTrainingStage("Preparing feature set");
+    setTrainingProgress(5);
     const worker = new Worker(new URL("../../lib/churn-model.worker.ts", import.meta.url), { type: "module" });
     try {
       await new Promise<void>((resolve, reject) => {
@@ -294,6 +297,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
           const message = event.data as TrainingWorkerResponse;
           if (message.type === "stage") {
             setTrainingStage(message.stage);
+            setTrainingProgress(message.progress);
             return;
           }
           if (message.type === "complete") {
@@ -309,6 +313,7 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
     } finally {
       worker.terminate();
       setTrainingStage(null);
+      setTrainingProgress(0);
     }
   }, [rows, trainingStage]);
 
@@ -331,12 +336,13 @@ export function ChurnProvider({ children }: { children: ReactNode }) {
       cloudLoading,
       cloudError,
       trainingStage,
+      trainingProgress,
       evaluation,
       replaceDataset,
       trainModels,
       signOut,
     }),
-    [rows, columns, datasetName, qualityScore, isDemo, user, authLoading, cloudLoading, cloudError, trainingStage, evaluation, replaceDataset, trainModels, signOut],
+    [rows, columns, datasetName, qualityScore, isDemo, user, authLoading, cloudLoading, cloudError, trainingStage, trainingProgress, evaluation, replaceDataset, trainModels, signOut],
   );
 
   return <ChurnContext.Provider value={value}>{children}</ChurnContext.Provider>;
