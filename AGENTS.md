@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+Keep Churn Signal pages in TanStack route files, reuse the shared shell and screens in `src/components/churn`, and maintain churn calculations and model logic in `src/lib/churn*`; this keeps analysis consistent across pages and testable in isolation.
+
+Persist uploaded customer datasets and records in owner-scoped Lovable Cloud tables with row-level access rules; this keeps private customer files available across sessions without exposing them to other analysts.
