@@ -33,9 +33,9 @@
     {
       "capability": "authorization",
       "source": "The source had no sign-in or data-access boundaries.",
-      "outcome": "New uploads are saved per signed-in owner; RLS linter reports no issues. Private uploads and sign-in-only accounts are the current defaults.",
+      "outcome": "New uploads are saved per signed-in owner; RLS linter reports no issues. Private uploads, sign-in-only accounts, and no extra profile details are the working defaults.",
       "status": "pending",
-      "next_action": "The user's sharing/profile choices are unanswered; signed-in CRUD and cross-account isolation still need an authorized test session."
+      "next_action": "Verify signed-in dataset create/read/replace and cross-account isolation with an authorized test session."
     },
     {
       "capability": "uploaded file bytes",
