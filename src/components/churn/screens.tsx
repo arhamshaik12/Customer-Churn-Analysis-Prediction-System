@@ -54,12 +54,43 @@ import {
   formatMoney,
   retentionRecommendations,
   riskTier,
+  type CellValue,
   type CustomerRecord,
 } from "@/lib/churn";
 import { useChurnData } from "./ChurnProvider";
 
 const DEFAULT_QUERY =
   "SELECT contract, AVG(monthly_charges) AS avg_charge, AVG(churn) AS churn_rate FROM active_customers GROUP BY contract";
+
+const CUSTOMER_PROFILE_LABELS: Record<string, string> = {
+  total_charges: "Total charges",
+  gender: "Gender",
+  seniorcitizen: "Senior citizen",
+  partner: "Partner",
+  dependents: "Dependents",
+  phoneservice: "Phone service",
+  multiplelines: "Multiple lines",
+  internetservice: "Internet service",
+  onlinesecurity: "Online security",
+  onlinebackup: "Online backup",
+  deviceprotection: "Device protection",
+  techsupport: "Tech support",
+  streamingtv: "Streaming TV",
+  streamingmovies: "Streaming movies",
+  paperlessbilling: "Paperless billing",
+  paymentmethod: "Payment method",
+};
+
+function customerProfileFieldLabel(field: string): string {
+  return CUSTOMER_PROFILE_LABELS[field] ?? field.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function customerProfileFieldValue(field: string, value: CellValue): string {
+  if (value === null || value === "") return "Not available";
+  if (field === "total_charges" && typeof value === "number") return formatMoney(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return String(value);
+}
 
 function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
@@ -543,10 +574,18 @@ export function CustomersScreen() {
               <div className={`profile-probability tier-${selectedRisk.tier.toLowerCase()}`}><strong>{Math.round(selectedRisk.probability * 100)}%</strong><span>{selectedRisk.tier} risk</span></div>
               <Button aria-label="Close customer profile" className="icon-button profile-close" onClick={() => setSelectedId(null)} size="icon" variant="ghost"><X size={16} /></Button>
             </div>
-            <div className="profile-facts">
+            <div aria-label="Customer details" className="profile-facts">
               <div><span>Monthly charges</span><strong>{formatMoney(selected.monthly_charges)}</strong></div>
-              <div><span>Churn label</span><strong>{selected.churn ? "Yes" : "No"}</strong></div>
+              <div><span>Churn status</span><strong>{selected.churn ? "Yes" : "No"}</strong></div>
               <div><span>Prediction source</span><strong>{selectedRisk.isEstimated ? "Rule-based estimate" : "Random Forest"}</strong></div>
+              {Object.entries(selected)
+                .filter(([field]) => !["customer_id", "contract", "tenure", "monthly_charges", "churn"].includes(field))
+                .map(([field, value]) => (
+                  <div key={field}>
+                    <span>{customerProfileFieldLabel(field)}</span>
+                    <strong>{customerProfileFieldValue(field, value)}</strong>
+                  </div>
+                ))}
             </div>
             <div className="profile-detail-grid">
               <div><h3>Prediction drivers</h3>{customerDrivers(selected).map((driver) => <div className="driver-row" key={driver.label}><i /> <strong>{driver.label}</strong><span>{driver.impact}</span></div>)}</div>
@@ -561,7 +600,7 @@ export function CustomersScreen() {
               <thead><tr><th>Customer ID</th><th>Contract</th><th>Tenure</th><th>Monthly charge</th><th>Churn label</th><th>Model risk</th><th><span className="visually-hidden">Profile</span></th></tr></thead>
               <tbody>
                 {filteredRows.map(({ row, risk }) => (
-                  <tr key={row.customer_id}>
+                  <tr key={row.customer_id} onClick={() => setSelectedId(row.customer_id)}>
                     <td className="customer-id-cell"><span className="customer-table-avatar">{row.customer_id.slice(0, 2)}</span>{row.customer_id}</td>
                     <td>{row.contract}</td><td>{row.tenure} mo</td><td>{formatMoney(row.monthly_charges)}</td><td>{row.churn ? "Churned" : "Active"}</td>
                     <td><span className={`score-label tier-${risk.tier.toLowerCase()}`}>{risk.tier}</span></td>
@@ -602,10 +641,30 @@ function makeReportText(datasetName: string, rows: CustomerRecord[]) {
 
 export function ReportsScreen() {
   const { rows, datasetName } = useChurnData();
+  const [downloadFeedback, setDownloadFeedback] = useState<{ message: string; error: boolean } | null>(null);
   const metrics = useMemo(() => calculateDashboard(rows), [rows]);
   const segments = useMemo(() => contractSummaries(rows).sort((left, right) => right.churnRate - left.churnRate), [rows]);
   const report = makeReportText(datasetName, rows);
-  const downloadReport = DownloadFile({ name: "churn-signal-report.txt", content: report, type: "text/plain" });
+  const downloadReport = () => {
+    let url: string | null = null;
+    try {
+      const file = new Blob([report], { type: "text/plain" });
+      url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "churn-signal-report.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => {
+        if (url) URL.revokeObjectURL(url);
+      }, 30_000);
+      setDownloadFeedback({ message: "Report download started.", error: false });
+    } catch {
+      if (url) URL.revokeObjectURL(url);
+      setDownloadFeedback({ message: "The report could not be downloaded. Please try again.", error: true });
+    }
+  };
   const downloadSnapshot = DownloadFile({
     name: `${datasetName.toLowerCase().replace(/\s+/g, "-")}-snapshot.json`,
     content: JSON.stringify({ dataset: datasetName, metrics, rows }, null, 2),
@@ -617,7 +676,7 @@ export function ReportsScreen() {
       <PageHeader
         title="Make the case for action."
         description="A plain-language retention brief grounded in the active customer analysis."
-        action={<Button className="primary-action" onClick={downloadReport}><ArrowDownToLine size={15} /> Download report</Button>}
+        action={<div className="page-actions"><Button className="primary-action" onClick={downloadReport}><ArrowDownToLine size={15} /> Download report</Button>{downloadFeedback && <span aria-live="polite" className={`upload-message ${downloadFeedback.error ? "is-error" : ""}`} role={downloadFeedback.error ? "alert" : "status"}>{downloadFeedback.message}</span>}</div>}
       />
       <div className="content-pad report-layout">
         <article className="surface-card report-main">

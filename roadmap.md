@@ -1,5 +1,11 @@
 # Migration roadmap
 
+## Requested focused fixes
+- [ ] Keep the existing dashboard snapshot export unchanged and verify it still downloads.
+- [ ] Repair business report downloads without changing report content or file type.
+- [ ] Show each selected customer’s available source fields and risk details; verify different records.
+- [ ] Verify report downloads using the supplied IBM Telco CSV and confirm uploaded datasets remain supported.
+
 - [x] Rebuild the five Churn Signal screens and responsive navigation.
 - [x] Recreate CSV validation, calculated portfolio metrics, three-model evaluation, customer profiles, and exports.
 - [x] Add private dataset storage, row-level ownership, sign-in, and protected upload entry points using the marked defaults.
